@@ -1,65 +1,137 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { FadeIn } from "@/components/motion/FadeIn";
+import { useUi } from "@/components/providers/UiProvider";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { activities, sites, tasks } from "@/lib/data";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  CheckSquare,
+  FolderOpen,
+  Globe2,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import Link from "next/link";
+
+const shortcuts = [
+  {
+    href: "/ficheiros",
+    title: "Meus ficheiros",
+    text: "Carregar e organizar documentos",
+    icon: FolderOpen,
+  },
+  {
+    href: "/partilhados",
+    title: "Partilhados",
+    text: "Pastas da equipa e DASSI",
+    icon: Globe2,
+  },
+  {
+    href: "/tarefas",
+    title: "Tarefas",
+    text: `${tasks.filter((t) => t.status === "Ativo").length} activas agora`,
+    icon: CheckSquare,
+  },
+];
+
+export default function HomePage() {
+  const { openSearch } = useUi();
+  const activeTasks = tasks.filter((t) => t.status === "Ativo").length;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-full bg-canvas p-3 md:p-6">
+      <div className="mx-auto max-w-5xl space-y-4">
+        <FadeIn>
+          <section className="relative overflow-hidden rounded-3xl border border-line bg-surface px-5 py-8 md:px-10 md:py-12">
+            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/15 blur-3xl" />
+            <div className="absolute -bottom-20 left-10 h-40 w-40 rounded-full bg-brand/10 blur-3xl" />
+            <div className="relative max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-brand">
+                <Sparkles className="h-3.5 w-3.5" />
+                Doc · gov.ao
+              </div>
+              <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-ink md:text-5xl">
+                Trabalhe com clareza.
+              </h1>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted md:text-base">
+                Documentos, sites e fluxos num só lugar — sem ruído.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Button size="lg" onClick={openSearch}>
+                  <Search className="h-4 w-4" />
+                  Pesquisar no Doc
+                </Button>
+                <Link href="/sites">
+                  <Button variant="secondary" size="lg">
+                    Abrir site
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Badge tone="brand">{activeTasks} tarefas activas</Badge>
+                <Badge tone="muted">{sites[0].name.split(" ")[0]}…</Badge>
+              </div>
+            </div>
+          </section>
+        </FadeIn>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {shortcuts.map((item, i) => (
+            <motion.div
+              key={item.href}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 * i }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <Link
+                href={item.href}
+                className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[var(--shadow)]"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <p className="mt-4 text-base font-semibold text-ink">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-sm text-muted">{item.text}</p>
+              </Link>
+            </motion.div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        <FadeIn delay={0.1}>
+          <section className="rounded-2xl border border-line bg-surface p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-ink">Actividade recente</h2>
+              <Link href="/sites" className="text-xs font-medium text-brand">
+                Ver site
+              </Link>
+            </div>
+            <div className="space-y-2">
+              {activities.slice(0, 3).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start gap-3 rounded-xl bg-canvas px-3 py-2.5"
+                >
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+                  <div className="min-w-0">
+                    <p className="text-sm text-ink">
+                      <span className="font-semibold">{item.user}</span>{" "}
+                      {item.action}{" "}
+                      <span className="text-brand">{item.target}</span>
+                    </p>
+                    <p className="text-xs text-muted">{item.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </FadeIn>
+      </div>
     </div>
   );
 }
