@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { TableFilterBar } from "@/components/ui/TableFilterBar";
 import { usePersistedState } from "@/hooks/usePersistedState";
-import { workflows as seedWorkflows, type Workflow } from "@/lib/data";
+import { type Workflow } from "@/lib/data";
+import { useWorkflows } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -18,18 +19,21 @@ import {
   Play,
   Workflow as WorkflowIcon,
 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 
 function FluxosContent() {
   const { toast } = useUi();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [persisted, setPersisted] = usePersistedState(
     "sidebar:fluxos:active",
     "Ativo",
   );
   const active = searchParams.get("f") || persisted;
-  const [items, setItems] = useState<Workflow[]>(seedWorkflows);
+  // Store partilhado: o detalhe do fluxo lê a mesma lista.
+  const { workflows: items, setWorkflows: setItems } = useWorkflows();
   const [q, setQ] = useState("");
   const [priority, setPriority] = useState("Todas");
   const [status, setStatus] = useState("Todos");
@@ -195,9 +199,8 @@ function FluxosContent() {
                           className="h-4 w-4 accent-[var(--brand)]"
                         />
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => toast(`Fluxo: ${flow.name}`)}
+                      <Link
+                        href={`/fluxos/${flow.id}`}
                         className="min-w-0 text-left"
                       >
                         <p className="truncate font-medium text-ink transition group-hover:text-brand">
@@ -218,7 +221,7 @@ function FluxosContent() {
                             className="h-full rounded-full bg-brand"
                           />
                         </div>
-                      </button>
+                      </Link>
                       <p className="truncate text-sm text-ink-soft">{flow.type}</p>
                       <p className="text-sm text-muted">{flow.started}</p>
                       <p className="text-sm text-ink-soft">{flow.deadline}</p>
@@ -258,8 +261,8 @@ function FluxosContent() {
                               className="flex gap-1"
                             >
                               <IconBtn
-                                label="Ver"
-                                onClick={() => toast(`Fluxo: ${flow.name}`)}
+                                label="Ver detalhe"
+                                onClick={() => router.push(`/fluxos/${flow.id}`)}
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </IconBtn>
