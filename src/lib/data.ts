@@ -28,6 +28,15 @@ export type Member = {
   bio?: string;
 };
 
+/** Entrada do histórico de uma tarefa. Só cresce — nunca se reescreve. */
+export type TaskEvent = {
+  id: string;
+  actor: string;
+  action: string;
+  at: string;
+  detail?: string;
+};
+
 export type Task = {
   id: string;
   description: string;
@@ -37,6 +46,26 @@ export type Task = {
   deadline: string;
   priority: "Alta" | "Média" | "Baixa";
   status: "Ativo" | "Concluído";
+
+  // Campos acrescentados para os ecrãs de detalhe e edição. Todos opcionais,
+  // para que qualquer tarefa criada antes destes ecrãs continue válida.
+  /** Fluxo a que a tarefa pertence; sem isto é uma tarefa avulsa. */
+  workflowId?: string;
+  assignee?: string;
+  notes?: string;
+  progress?: number;
+  attachments?: string[];
+  history?: TaskEvent[];
+};
+
+/** Etapa de um fluxo. A ordem no array é a ordem de execução. */
+export type WorkflowStep = {
+  id: string;
+  name: string;
+  owner: string;
+  status: "Concluído" | "Em curso" | "Pendente";
+  completedAt?: string;
+  note?: string;
 };
 
 export type Workflow = {
@@ -47,6 +76,13 @@ export type Workflow = {
   deadline: string;
   priority: "Alta" | "Média" | "Baixa";
   status: "Ativo" | "Concluído" | "Atrasado";
+
+  // Acrescentados para o ecrã de detalhe do fluxo — opcionais pela mesma razão.
+  reference?: string;
+  description?: string;
+  owner?: string;
+  participants?: string[];
+  steps?: WorkflowStep[];
 };
 
 export type Site = {
@@ -366,6 +402,23 @@ export const tasks: Task[] = [
     deadline: "05/08/2026",
     priority: "Alta",
     status: "Ativo",
+    workflowId: "w1",
+    assignee: "Hélio Fila",
+    progress: 60,
+    notes:
+      "Confirmar que o mapa de necessidades bate certo com o orçamento aprovado para o trimestre antes de submeter a despacho.",
+    attachments: ["Plano Operacional 2026.pdf"],
+    history: [
+      { id: "t1e1", actor: "Sienekib", action: "criou a tarefa", at: "28/07/2026 09:12" },
+      { id: "t1e2", actor: "Hélio Fila", action: "assumiu a tarefa", at: "28/07/2026 10:40" },
+      {
+        id: "t1e3",
+        actor: "Hélio Fila",
+        action: "actualizou o progresso",
+        at: "31/07/2026 16:05",
+        detail: "30% → 60%",
+      },
+    ],
   },
   {
     id: "t2",
@@ -376,6 +429,13 @@ export const tasks: Task[] = [
     deadline: "08/08/2026",
     priority: "Média",
     status: "Ativo",
+    workflowId: "w1",
+    assignee: "Altair Fonseca",
+    progress: 25,
+    notes: "Verificar certificados digitais dos signatários antes de encaminhar.",
+    history: [
+      { id: "t2e1", actor: "Sienekib", action: "criou a tarefa", at: "01/08/2026 08:30" },
+    ],
   },
   {
     id: "t3",
@@ -386,6 +446,100 @@ export const tasks: Task[] = [
     deadline: "30/07/2026",
     priority: "Baixa",
     status: "Concluído",
+    workflowId: "w3",
+    assignee: "Bolisia Almeida",
+    progress: 100,
+    notes: "Relatório aprovado sem ressalvas.",
+    attachments: ["Relatório Transformação Digital.xlsx"],
+    history: [
+      { id: "t3e1", actor: "Sienekib", action: "criou a tarefa", at: "20/07/2026 11:00" },
+      { id: "t3e2", actor: "Bolisia Almeida", action: "concluiu a tarefa", at: "30/07/2026 15:22" },
+    ],
+  },
+  {
+    id: "t4",
+    description: "Levantamento de propostas dos fornecedores",
+    type: "Despacho/Tratamento",
+    startDate: "24/07/2026",
+    dueDate: "27/07/2026",
+    deadline: "27/07/2026",
+    priority: "Alta",
+    status: "Concluído",
+    workflowId: "w1",
+    assignee: "Braulio Euclides",
+    progress: 100,
+    notes: "Recebidas três propostas; comparativo anexado ao processo.",
+    history: [
+      { id: "t4e1", actor: "Sienekib", action: "criou a tarefa", at: "24/07/2026 09:00" },
+      { id: "t4e2", actor: "Braulio Euclides", action: "concluiu a tarefa", at: "27/07/2026 17:40" },
+    ],
+  },
+  {
+    id: "t5",
+    description: "Parecer técnico sobre especificações",
+    type: "Aprovação",
+    startDate: "29/07/2026",
+    dueDate: "—",
+    deadline: "06/08/2026",
+    priority: "Média",
+    status: "Ativo",
+    workflowId: "w1",
+    assignee: "Carla Mendes",
+    progress: 40,
+    history: [
+      { id: "t5e1", actor: "Hélio Fila", action: "criou a tarefa", at: "29/07/2026 14:15" },
+    ],
+  },
+  {
+    id: "t6",
+    description: "Confirmar permissões da pasta com o responsável",
+    type: "Despacho/Tratamento",
+    startDate: "30/07/2026",
+    dueDate: "—",
+    deadline: "Sem data",
+    priority: "Média",
+    status: "Ativo",
+    workflowId: "w2",
+    assignee: "Daniel Rocha",
+    progress: 50,
+    notes: "Aguarda confirmação do responsável da pasta DASSI.",
+    history: [
+      { id: "t6e1", actor: "Sienekib", action: "criou a tarefa", at: "30/07/2026 10:05" },
+    ],
+  },
+  {
+    id: "t7",
+    description: "Registar o pedido no sistema de acessos",
+    type: "Despacho/Tratamento",
+    startDate: "29/07/2026",
+    dueDate: "30/07/2026",
+    deadline: "Sem data",
+    priority: "Baixa",
+    status: "Concluído",
+    workflowId: "w2",
+    assignee: "Elena Santos",
+    progress: 100,
+    history: [
+      { id: "t7e1", actor: "Sienekib", action: "criou a tarefa", at: "29/07/2026 09:20" },
+      { id: "t7e2", actor: "Elena Santos", action: "concluiu a tarefa", at: "30/07/2026 11:48" },
+    ],
+  },
+  {
+    id: "t8",
+    description: "Consolidar indicadores do trimestre",
+    type: "Aprovação",
+    startDate: "18/07/2026",
+    dueDate: "26/07/2026",
+    deadline: "26/07/2026",
+    priority: "Média",
+    status: "Concluído",
+    workflowId: "w3",
+    assignee: "Fátima Nunes",
+    progress: 100,
+    history: [
+      { id: "t8e1", actor: "Bolisia Almeida", action: "criou a tarefa", at: "18/07/2026 08:45" },
+      { id: "t8e2", actor: "Fátima Nunes", action: "concluiu a tarefa", at: "26/07/2026 16:10" },
+    ],
   },
 ];
 
@@ -398,6 +552,29 @@ export const workflows: Workflow[] = [
     deadline: "Amanhã",
     priority: "Alta",
     status: "Ativo",
+    reference: "DESP/2026/0142",
+    owner: "Sienekib",
+    description:
+      "Processo de aquisição de equipamento informático para o Departamento de Transformação Digital, com parecer técnico e despacho superior.",
+    participants: ["Sienekib", "Hélio Fila", "Altair Fonseca", "Braulio Euclides", "Carla Mendes"],
+    steps: [
+      {
+        id: "w1s1",
+        name: "Levantamento de necessidades",
+        owner: "Braulio Euclides",
+        status: "Concluído",
+        completedAt: "27/07/2026",
+      },
+      {
+        id: "w1s2",
+        name: "Parecer técnico",
+        owner: "Carla Mendes",
+        status: "Em curso",
+        note: "Aguarda especificações finais do fornecedor.",
+      },
+      { id: "w1s3", name: "Despacho superior", owner: "Hélio Fila", status: "Pendente" },
+      { id: "w1s4", name: "Assinatura digital", owner: "Altair Fonseca", status: "Pendente" },
+    ],
   },
   {
     id: "w2",
@@ -407,6 +584,57 @@ export const workflows: Workflow[] = [
     deadline: "Sem data",
     priority: "Média",
     status: "Ativo",
+    reference: "TRAT/2026/0089",
+    owner: "Sienekib",
+    description:
+      "Pedido de atribuição de acesso à pasta partilhada do DASSI, sujeito a confirmação do responsável da pasta.",
+    participants: ["Sienekib", "Daniel Rocha", "Elena Santos"],
+    steps: [
+      {
+        id: "w2s1",
+        name: "Registo do pedido",
+        owner: "Elena Santos",
+        status: "Concluído",
+        completedAt: "30/07/2026",
+      },
+      {
+        id: "w2s2",
+        name: "Confirmação do responsável",
+        owner: "Daniel Rocha",
+        status: "Em curso",
+      },
+      { id: "w2s3", name: "Atribuição de permissões", owner: "Sienekib", status: "Pendente" },
+    ],
+  },
+  {
+    id: "w3",
+    name: "Aprovação — Relatório trimestral de actividades",
+    type: "Aprovação",
+    started: "há 3 semanas",
+    deadline: "30/07/2026",
+    priority: "Baixa",
+    status: "Concluído",
+    reference: "APRO/2026/0031",
+    owner: "Bolisia Almeida",
+    description:
+      "Consolidação e aprovação do relatório trimestral de actividades do departamento.",
+    participants: ["Bolisia Almeida", "Fátima Nunes", "Hélio Fila"],
+    steps: [
+      {
+        id: "w3s1",
+        name: "Consolidação de indicadores",
+        owner: "Fátima Nunes",
+        status: "Concluído",
+        completedAt: "26/07/2026",
+      },
+      {
+        id: "w3s2",
+        name: "Aprovação final",
+        owner: "Bolisia Almeida",
+        status: "Concluído",
+        completedAt: "30/07/2026",
+      },
+    ],
   },
 ];
 
